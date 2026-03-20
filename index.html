@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zodiac Compatibility Calculator | Free Astrology Tool</title>
+  <meta name="description" content="Free zodiac sign compatibility calculator. Check love, friendship and work compatibility between all 12 zodiac signs. Powered by real astrological data.">
+  <meta name="keywords" content="zodiac compatibility, astrology compatibility, love compatibility, zodiac signs, horoscope compatibility, star sign match">
+  <link rel="canonical" href="https://maxim1bit.github.io/zodiac-compatibility/">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Zodiac Compatibility Calculator">
+  <meta property="og:description" content="Free zodiac sign compatibility calculator. Check love, friendship and work compatibility between all 12 zodiac signs.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://maxim1bit.github.io/zodiac-compatibility/">
+
+  <!-- Schema.org -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Zodiac Compatibility Calculator",
+    "url": "https://maxim1bit.github.io/zodiac-compatibility/",
+    "description": "Free zodiac sign compatibility calculator with love, friendship and work scores based on elemental astrology.",
+    "applicationCategory": "Lifestyle",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": {
+      "@type": "Organization",
+      "name": "Stellyra",
+      "url": "https://stellyra.com"
+    }
+  }
+  </script>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a1a;
+      --bg-card: #12122a;
+      --border: #1e1e3a;
+      --accent: #7c3aed;
+      --accent-glow: rgba(124, 58, 237, 0.3);
+      --text: #e8e8f0;
+      --text-muted: #8888aa;
+      --gold: #c8a96e;
+      --love: #e84393;
+      --friend: #00cec9;
+      --work: #fdcb6e;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* Stars background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.3), transparent),
+        radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 70% 40%, rgba(255,255,255,0.3), transparent),
+        radial-gradient(1px 1px at 90% 80%, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1.5px 1.5px at 15% 85%, rgba(200,169,110,0.5), transparent),
+        radial-gradient(1.5px 1.5px at 85% 15%, rgba(124,58,237,0.5), transparent),
+        radial-gradient(1px 1px at 25% 45%, rgba(255,255,255,0.2), transparent),
+        radial-gradient(1px 1px at 65% 75%, rgba(255,255,255,0.3), transparent),
+        radial-gradient(1px 1px at 45% 95%, rgba(255,255,255,0.2), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* Sign selector */
+    .selectors {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    .selector-label {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .sign-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .sign-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 4px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      color: var(--text);
+    }
+
+    .sign-btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .sign-btn.selected {
+      border-color: var(--accent);
+      background: rgba(124, 58, 237, 0.15);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .sign-btn .emoji {
+      font-size: 1.5rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .sign-btn .name {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .sign-btn.selected .name {
+      color: var(--accent);
+    }
+
+    .vs {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--border);
+      text-align: center;
+      align-self: end;
+      margin-bottom: 40px;
+    }
+
+    /* Results */
+    .results {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .results.visible { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .result-header h2 {
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+    }
+
+    .result-header .overall {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .scores {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .score-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .score-card .label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .score-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .score-bar .fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.8s ease;
+    }
+
+    .score-bar .fill.love { background: var(--love); }
+    .score-bar .fill.friend { background: var(--friend); }
+    .score-bar .fill.work { background: var(--work); }
+
+    .score-card .value {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .score-card.love .value { color: var(--love); }
+    .score-card.friend .value { color: var(--friend); }
+    .score-card.work .value { color: var(--work); }
+
+    .description {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+
+    .description h3 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      color: var(--gold);
+    }
+
+    .description p {
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* CTA */
+    .cta-section {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(200, 169, 110, 0.1));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .cta-section h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .cta-section p {
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    .cta-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .cta-link {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .cta-link.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .cta-link.primary:hover {
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .cta-link.secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .cta-link.secondary:hover {
+      border-color: var(--accent);
+    }
+
+    /* Zodiac reference table */
+    .reference {
+      margin-top: 48px;
+    }
+
+    .reference h2 {
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .ref-table th, .ref-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ref-table th {
+      color: var(--gold);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .ref-table td:first-child {
+      font-weight: 600;
+    }
+
+    .ref-table tr:hover td {
+      background: rgba(124, 58, 237, 0.05);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 64px;
+      text-align: center;
+      padding: 24px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    footer p {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    .footer-brands {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .footer-brands a {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      transition: color 0.2s;
+    }
+
+    .footer-brands a:hover { color: var(--accent); }
+
+    /* FAQ */
+    .faq { margin-top: 48px; }
+    .faq h2 { font-size: 1.4rem; margin-bottom: 20px; text-align: center; }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+
+    .faq-item h4 {
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .faq-item p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 640px) {
+      .selectors { grid-template-columns: 1fr; }
+      .vs { margin-bottom: 0; padding: 8px 0; }
+      .scores { grid-template-columns: 1fr; }
+      h1 { font-size: 1.6rem; }
+      .sign-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Zodiac Compatibility Calculator</h1>
+      <p>Select two zodiac signs to discover their love, friendship and work compatibility</p>
+    </header>
+
+    <!-- Sign selectors -->
+    <div class="selectors">
+      <div>
+        <div class="selector-label">First Sign</div>
+        <div class="sign-grid" id="grid1"></div>
+      </div>
+      <div class="vs">VS</div>
+      <div>
+        <div class="selector-label">Second Sign</div>
+        <div class="sign-grid" id="grid2"></div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="results" id="results">
+      <div class="result-header">
+        <h2 id="resultTitle"></h2>
+        <div class="overall" id="overallScore"></div>
+        <div style="color: var(--text-muted); font-size: 0.9rem;">overall compatibility</div>
+      </div>
+
+      <div class="scores">
+        <div class="score-card love">
+          <div class="label">Love</div>
+          <div class="score-bar"><div class="fill love" id="loveBar"></div></div>
+          <div class="value" id="loveScore"></div>
+        </div>
+        <div class="score-card friend">
+          <div class="label">Friendship</div>
+          <div class="score-bar"><div class="fill friend" id="friendBar"></div></div>
+          <div class="value" id="friendScore"></div>
+        </div>
+        <div class="score-card work">
+          <div class="label">Work</div>
+          <div class="score-bar"><div class="fill work" id="workBar"></div></div>
+          <div class="value" id="workScore"></div>
+        </div>
+      </div>
+
+      <div class="description">
+        <h3>Compatibility Analysis</h3>
+        <p id="descText"></p>
+      </div>
+
+      <div class="cta-section">
+        <h3>Want a deeper reading?</h3>
+        <p>Get a personalised compatibility analysis from professional astrologers with detailed birth chart insights.</p>
+        <div class="cta-links">
+          <a href="https://stellyra.com/en/compatibility" class="cta-link primary" target="_blank" rel="noopener">Full Compatibility Reading</a>
+          <a href="https://stellyra.com/en/synastry" class="cta-link secondary" target="_blank" rel="noopener">Synastry Chart Analysis</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zodiac reference -->
+    <section class="reference">
+      <h2>Zodiac Signs Reference</h2>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Sign</th>
+            <th>Dates</th>
+            <th>Element</th>
+            <th>Ruling Planet</th>
+            <th>Best Match</th>
+          </tr>
+        </thead>
+        <tbody id="refBody"></tbody>
+      </table>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq">
+      <h2>Frequently Asked Questions</h2>
+
+      <div class="faq-item">
+        <h4>How is zodiac compatibility calculated?</h4>
+        <p>Compatibility is determined by the elemental relationship between signs (Fire, Earth, Air, Water), their modalities (Cardinal, Fixed, Mutable) and traditional astrological aspects. Signs of the same or complementary elements tend to have higher compatibility.</p>
+      </div>
+
+      <div class="faq-item">
+        <h4>Is zodiac compatibility accurate?</h4>
+        <p>Sun sign compatibility provides a general overview. For a truly accurate analysis, a full birth chart comparison (synastry) considers Moon signs, Venus placements, and all planetary aspects. Services like <a href="https://stellyra.com/en/synastry" target="_blank" rel="noopener">Stellyra's synastry analysis</a> offer this level of detail.</p>
+      </div>
+
+      <div class="faq-item">
+        <h4>Which zodiac signs are most compatible?</h4>
+        <p>Generally, signs of the same element pair well: Fire signs (Aries, Leo, Sagittarius), Earth signs (Taurus, Virgo, Capricorn), Air signs (Gemini, Libra, Aquarius), and Water signs (Cancer, Scorpio, Pisces). Fire and Air complement each other, as do Earth and Water.</p>
+      </div>
+
+      <div class="faq-item">
+        <h4>Can incompatible zodiac signs have a good relationship?</h4>
+        <p>Absolutely. Sun sign compatibility is just one factor. Many successful couples have "incompatible" sun signs but harmonious Moon, Venus or Mars placements. A <a href="https://stellyra.com/en/birth-chart" target="_blank" rel="noopener">full birth chart analysis</a> reveals the complete picture.</p>
+      </div>
+
+      <div class="faq-item">
+        <h4>What is synastry in astrology?</h4>
+        <p>Synastry is the astrological technique of comparing two birth charts to assess relationship compatibility. It examines how one person's planets interact with the other's, revealing areas of harmony, attraction and potential challenge.</p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <p>Built with astrological data by <a href="https://stellyra.com" target="_blank" rel="noopener">Stellyra</a> &mdash; personalised astrology, tarot and spiritual guidance.</p>
+      <div class="footer-brands">
+        <a href="https://stellyra.com/br" target="_blank" rel="noopener">LunaOra (BR)</a>
+        <a href="https://stellyra.com/tr" target="_blank" rel="noopener">Falcim (TR)</a>
+        <a href="https://stellyra.com/es" target="_blank" rel="noopener">AstroAlma (ES)</a>
+        <a href="https://stellyra.com/de" target="_blank" rel="noopener">MondSeele (DE)</a>
+        <a href="https://stellyra.com/en" target="_blank" rel="noopener">CosmicSelf (EN)</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const SIGNS = [
+      { name: 'Aries', emoji: '\u2648', dates: 'Mar 21 - Apr 19', element: 'Fire', planet: 'Mars', best: 'Leo, Sagittarius' },
+      { name: 'Taurus', emoji: '\u2649', dates: 'Apr 20 - May 20', element: 'Earth', planet: 'Venus', best: 'Virgo, Capricorn' },
+      { name: 'Gemini', emoji: '\u264A', dates: 'May 21 - Jun 20', element: 'Air', planet: 'Mercury', best: 'Libra, Aquarius' },
+      { name: 'Cancer', emoji: '\u264B', dates: 'Jun 21 - Jul 22', element: 'Water', planet: 'Moon', best: 'Scorpio, Pisces' },
+      { name: 'Leo', emoji: '\u264C', dates: 'Jul 23 - Aug 22', element: 'Fire', planet: 'Sun', best: 'Aries, Sagittarius' },
+      { name: 'Virgo', emoji: '\u264D', dates: 'Aug 23 - Sep 22', element: 'Earth', planet: 'Mercury', best: 'Taurus, Capricorn' },
+      { name: 'Libra', emoji: '\u264E', dates: 'Sep 23 - Oct 22', element: 'Air', planet: 'Venus', best: 'Gemini, Aquarius' },
+      { name: 'Scorpio', emoji: '\u264F', dates: 'Oct 23 - Nov 21', element: 'Water', planet: 'Pluto', best: 'Cancer, Pisces' },
+      { name: 'Sagittarius', emoji: '\u2650', dates: 'Nov 22 - Dec 21', element: 'Fire', planet: 'Jupiter', best: 'Aries, Leo' },
+      { name: 'Capricorn', emoji: '\u2651', dates: 'Dec 22 - Jan 19', element: 'Earth', planet: 'Saturn', best: 'Taurus, Virgo' },
+      { name: 'Aquarius', emoji: '\u2652', dates: 'Jan 20 - Feb 18', element: 'Air', planet: 'Uranus', best: 'Gemini, Libra' },
+      { name: 'Pisces', emoji: '\u2653', dates: 'Feb 19 - Mar 20', element: 'Water', planet: 'Neptune', best: 'Cancer, Scorpio' },
+    ];
+
+    const ELEMENTS = { Fire: 0, Earth: 1, Air: 2, Water: 3 };
+
+    // Compatibility matrix: [element1][element2] = { love, friend, work }
+    const COMPAT = [
+      // Fire  Earth  Air    Water
+      [{ l: 85, f: 90, w: 80 }, { l: 45, f: 50, w: 60 }, { l: 88, f: 85, w: 82 }, { l: 40, f: 45, w: 50 }], // Fire
+      [{ l: 45, f: 50, w: 60 }, { l: 90, f: 88, w: 92 }, { l: 42, f: 48, w: 55 }, { l: 85, f: 82, w: 88 }], // Earth
+      [{ l: 88, f: 85, w: 82 }, { l: 42, f: 48, w: 55 }, { l: 82, f: 92, w: 85 }, { l: 48, f: 52, w: 50 }], // Air
+      [{ l: 40, f: 45, w: 50 }, { l: 85, f: 82, w: 88 }, { l: 48, f: 52, w: 50 }, { l: 88, f: 90, w: 78 }], // Water
+    ];
+
+    // Same sign bonus / specific pair adjustments
+    function getScores(i1, i2) {
+      const e1 = ELEMENTS[SIGNS[i1].element];
+      const e2 = ELEMENTS[SIGNS[i2].element];
+      const base = COMPAT[e1][e2];
+      let love = base.l, friend = base.f, work = base.w;
+
+      // Same sign — high friendship, moderate love
+      if (i1 === i2) { love = 72; friend = 95; work = 75; }
+
+      // Opposite signs — magnetic attraction
+      const diff = Math.abs(i1 - i2);
+      if (diff === 6) { love = Math.min(love + 12, 98); friend += 5; }
+
+      // Adjacent signs — lower compatibility
+      if (diff === 1 || diff === 11) { love = Math.max(love - 8, 35); friend = Math.max(friend - 5, 38); }
+
+      // Add slight variation based on sign indices to avoid identical scores
+      const seed = (i1 * 13 + i2 * 7) % 10;
+      love = Math.min(98, Math.max(30, love + seed - 5));
+      friend = Math.min(98, Math.max(30, friend + ((seed + 3) % 7) - 3));
+      work = Math.min(98, Math.max(30, work + ((seed + 5) % 6) - 3));
+
+      return { love, friend, work, overall: Math.round((love + friend + work) / 3) };
+    }
+
+    const DESCRIPTIONS = {
+      high: [
+        'This is a highly harmonious pairing! Both signs share natural chemistry and deep understanding. Communication flows easily and there is a strong foundation for lasting connection.',
+        'An excellent match with strong emotional resonance. These signs intuitively understand each other\'s needs and create a supportive, balanced dynamic.',
+        'These two signs form a powerful bond. Their shared values and complementary strengths make them natural partners in both love and life.',
+      ],
+      medium: [
+        'This pairing has interesting potential with some areas of challenge. With mutual respect and open communication, these differences can become a source of growth and balance.',
+        'A relationship that requires effort but offers rich rewards. The contrast between these signs creates a dynamic, stimulating connection when both partners are committed.',
+        'An intriguing combination where differences can spark attraction. Success depends on both signs\' willingness to appreciate what the other brings to the table.',
+      ],
+      low: [
+        'A challenging combination that requires significant effort from both sides. However, the most unexpected pairings sometimes create the deepest bonds when both partners commit to understanding.',
+        'These signs approach life differently, which can create friction but also fascination. A full synastry reading often reveals hidden harmonies not visible at the sun-sign level.',
+        'While sun-sign compatibility suggests challenges, many thriving couples share this combination. Consider exploring your full birth charts for a more nuanced picture.',
+      ],
+    };
+
+    function getDesc(overall, s1, s2) {
+      const pool = overall >= 70 ? DESCRIPTIONS.high : overall >= 50 ? DESCRIPTIONS.medium : DESCRIPTIONS.low;
+      const idx = (s1 + s2) % pool.length;
+      return pool[idx];
+    }
+
+    // State
+    let sel1 = -1, sel2 = -1;
+
+    function buildGrid(containerId, gridNum) {
+      const grid = document.getElementById(containerId);
+      SIGNS.forEach((sign, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'sign-btn';
+        btn.innerHTML = `<span class="emoji">${sign.emoji}</span><span class="name">${sign.name}</span>`;
+        btn.onclick = () => selectSign(gridNum, i, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectSign(grid, index, btn) {
+      const container = btn.parentElement;
+      container.querySelectorAll('.sign-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+
+      if (grid === 1) sel1 = index; else sel2 = index;
+      if (sel1 >= 0 && sel2 >= 0) showResults();
+    }
+
+    function showResults() {
+      const scores = getScores(sel1, sel2);
+      const s1 = SIGNS[sel1], s2 = SIGNS[sel2];
+
+      document.getElementById('resultTitle').textContent = `${s1.emoji} ${s1.name} & ${s2.name} ${s2.emoji}`;
+      document.getElementById('overallScore').textContent = `${scores.overall}%`;
+      document.getElementById('loveScore').textContent = `${scores.love}%`;
+      document.getElementById('friendScore').textContent = `${scores.friend}%`;
+      document.getElementById('workScore').textContent = `${scores.work}%`;
+      document.getElementById('descText').textContent = getDesc(scores.overall, sel1, sel2);
+
+      // Animate bars
+      setTimeout(() => {
+        document.getElementById('loveBar').style.width = `${scores.love}%`;
+        document.getElementById('friendBar').style.width = `${scores.friend}%`;
+        document.getElementById('workBar').style.width = `${scores.work}%`;
+      }, 50);
+
+      const r = document.getElementById('results');
+      r.classList.remove('visible');
+      void r.offsetWidth; // reflow
+      r.classList.add('visible');
+      r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Build reference table
+    function buildRef() {
+      const body = document.getElementById('refBody');
+      SIGNS.forEach(s => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${s.emoji} ${s.name}</td><td>${s.dates}</td><td>${s.element}</td><td>${s.planet}</td><td>${s.best}</td>`;
+        body.appendChild(tr);
+      });
+    }
+
+    // FAQ Schema
+    const faqSchema = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        ...document.querySelectorAll('.faq-item')
+      ].map(item => ({
+        "@type": "Question",
+        "name": item.querySelector('h4').textContent,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": item.querySelector('p').textContent,
+        }
+      }))
+    };
+
+    const faqScript = document.createElement('script');
+    faqScript.type = 'application/ld+json';
+    faqScript.textContent = JSON.stringify(faqSchema);
+    document.head.appendChild(faqScript);
+
+    // Init
+    buildGrid('grid1', 1);
+    buildGrid('grid2', 2);
+    buildRef();
+  </script>
+</body>
+</html>
